@@ -1,23 +1,24 @@
-import os
+"""Write the Christmas tree complaint entry to the configured output file."""
 
-LINE = (
-    "I’ve held the star crooked since Sunday without complaint; "
-    "this morning it’s clearly filing for a recount."
-)
+from pathlib import Path
+
+MESSAGE = "I’ve held the star crooked since Sunday without complaint; this morning it’s clearly filing for a recount."
 
 
-def main():
-    assert 1 <= len(LINE) <= 200
-    assert LINE.strip()
-    try:
-        os.makedirs("/output", exist_ok=True)
-        path = "/output/entry.txt"
-    except OSError:
-        os.makedirs("output", exist_ok=True)
-        path = "output/entry.txt"
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(LINE)
+def write_message() -> Path:
+    assert 1 <= len(MESSAGE) <= 200, "The entry must be between 1 and 200 characters."
+
+    destinations = (Path("/output/entry.txt"), Path("output/entry.txt"))
+    for destination in destinations:
+        try:
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_text(MESSAGE, encoding="utf-8")
+            return destination
+        except OSError:
+            continue
+
+    raise OSError("Could not write the entry file")
 
 
 if __name__ == "__main__":
-    main()
+    write_message()
